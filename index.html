@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7fb" />
+    <meta name="description" content="生成AIが作る日本語の問題で練習する、一人用タイピングゲーム。" />
+    <title>ことばタイピング — AIタイピング練習</title>
+  </head>
+  <body>
+    <main id="game" class="app-shell" data-genre="any">
+      <div class="ambient-layer" id="ambient-layer" aria-hidden="true"></div>
+      <section class="screen setup-screen" id="title-screen" aria-labelledby="game-title">
+        <header class="app-header">
+          <a class="brand" href="#" aria-label="ことばタイピング ホーム"><span class="brand-mark">こ</span><span>ことばタイピング</span></a>
+          <label class="ambient-toggle"><input class="ambient-control" type="checkbox" checked /><span>アニメーション</span></label>
+        </header>
+        <div class="setup-content">
+          <div class="intro">
+            <p class="eyebrow">YOUR TYPING SESSION</p>
+            <h1 id="game-title">ことばを打って、<br /><span>タイピングを磨こう。</span></h1>
+            <p>好きなテーマの問題をAIが作成します。ローマ字・ひらがな入力に対応しています。</p>
+          </div>
+          <section class="config-card" aria-labelledby="config-title">
+            <div class="config-heading"><div><p class="eyebrow">SESSION SETTINGS</p><h2 id="config-title">練習内容を設定</h2></div><span class="step-badge">01</span></div>
+            <div class="config-grid">
+              <label>問題の長さ
+                <select id="prompt-length"><option value="word">単語</option><option value="short" selected>短文</option><option value="long">長文</option><option value="random">ランダム</option></select>
+              </label>
+              <label>ジャンル
+                <select id="prompt-genre">
+                  <option value="daily">日常会話</option><option value="polite">敬語</option><option value="service">接客用語</option><option value="business">ビジネス</option><option value="food">料理・食べ物</option><option value="travel">旅行</option><option value="animals">動物</option><option value="any" selected>おまかせ</option>
+                </select>
+              </label>
+            </div>
+            <label class="question-count-label" for="question-count">問題数</label>
+            <div class="question-count-settings">
+              <input id="question-count" type="number" min="1" max="100" step="1" value="30" inputmode="numeric" aria-describedby="question-count-help" />
+              <div class="question-presets" role="group" aria-label="問題数のクイック選択">
+                <button type="button" class="question-preset" data-question-count="10" aria-pressed="false">10問</button>
+                <button type="button" class="question-preset" data-question-count="20" aria-pressed="false">20問</button>
+                <button type="button" class="question-preset" data-question-count="30" aria-pressed="true">30問</button>
+                <button type="button" class="question-preset" data-question-count="50" aria-pressed="false">50問</button>
+                <button type="button" class="question-preset" data-question-count="100" aria-pressed="false">100問</button>
+              </div>
+            </div>
+            <p class="question-count-help" id="question-count-help">1〜100問 · 問題数を変えると再生成が必要です</p>
+            <label class="request-label" for="custom-request">自由リクエスト <span>任意</span></label>
+            <textarea id="custom-request" maxlength="180" rows="2" placeholder="例：寿司ネタの名前だけを出題／接客で使う敬語／旅行先で使える日常会話"></textarea>
+            <div class="setup-actions"><button class="button button-secondary" id="generate-button"><span class="sparkle">✦</span> 問題をつくる</button><p id="custom-status" aria-live="polite">問題数・長さ・ジャンルを選んで生成</p></div>
+            <div class="generated-preview" id="generated-preview" hidden aria-live="polite"><div class="preview-heading"><span class="status-dot"></span><strong id="preview-count">問題を生成しました</strong></div><p id="preview-text"></p></div>
+            <button class="button button-primary play-button" id="custom-start-button" disabled>PLAY <span aria-hidden="true">→</span></button>
+            <p class="setup-footnote">制限時間は40秒です。選んだ問題数をAIが生成します。</p>
+          </section>
+          <div class="best-summary"><span>同条件ベスト</span><strong id="best-score">—</strong><span id="best-unit">文字/分 · —%</span></div>
+        </div>
+        <footer class="page-footer">自分のペースで、少しずつ。</footer>
+      </section>
+
+      <section class="screen play-screen" id="match-screen" hidden aria-label="タイピング練習">
+        <header class="play-header">
+          <a class="brand" id="exit-game" href="#"><span class="brand-mark">こ</span><span>ことばタイピング</span></a>
+          <div class="session-tags"><span id="mode-label">おまかせ</span><span id="length-label">短文</span><label class="ambient-toggle"><input class="ambient-control" type="checkbox" checked /><span>動き</span></label></div>
+        </header>
+        <div class="timebar-row" aria-label="残り時間">
+          <div class="timebar" id="timebar" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><span class="timebar-fill" id="timebar-fill"></span></div>
+          <div class="time-readout"><strong id="timer">40</strong><span>秒</span></div>
+        </div>
+        <div class="live-stats" aria-live="off">
+          <div><span>スコア</span><strong id="score">0</strong></div>
+          <div><span>正確率</span><strong id="accuracy">100%</strong></div>
+          <div><span>正解</span><strong id="correct-count">0</strong></div>
+          <div><span>ミス</span><strong id="miss-count">0</strong></div>
+        </div>
+        <div class="play-main">
+          <div class="problem-meta"><span>QUESTION <b id="question-number">1 / 30問</b></span><span id="question-progress">0 問クリア</span></div>
+          <section class="typing-card" aria-live="polite">
+            <p class="problem-text" id="task-text">問題文</p>
+            <div class="typing-area">
+              <div class="typing-prompt" id="romaji-prompt" aria-label="入力する文字"></div>
+              <input id="cook-input" type="text" lang="ja" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="問題文を入力" />
+            </div>
+            <p class="input-help" id="step-label">入力すると次の問題へ進みます</p>
+          </section>
+          <div class="next-problem"><span class="next-label">NEXT</span><p id="next-text">次の問題</p></div>
+        </div>
+        <div class="typing-effects" id="typing-effects" aria-hidden="true"></div>
+        <div class="countdown-overlay" id="countdown-overlay" hidden aria-live="assertive" aria-atomic="true"><span>準備してください</span><strong id="countdown-label">3</strong></div>
+      </section>
+
+      <section class="screen result-screen" id="result-screen" hidden aria-labelledby="result-title">
+        <header class="app-header"><a class="brand" href="#" id="result-home"><span class="brand-mark">こ</span><span>ことばタイピング</span></a><label class="ambient-toggle"><input class="ambient-control" type="checkbox" checked /><span>アニメーション</span></label></header>
+        <div class="result-content">
+          <div class="result-intro"><p class="eyebrow">SESSION RESULTS</p><h1 id="result-title">おつかれさまでした。</h1><p>今回のタイピング結果です。</p></div>
+          <div class="result-layout">
+            <section class="result-card score-card"><span class="result-label">INPUT SPEED</span><strong class="score-value" id="result-speed">0</strong><span>文字/分</span><div class="best-line">同条件ベスト <b id="result-best">—</b></div></section>
+            <section class="result-card metrics-card" aria-label="成績"><div><span>設定した問題数</span><strong id="result-total">30問</strong></div><div><span>正解した問題数</span><strong id="result-correct">0問</strong></div><div><span>クリア率</span><strong id="result-clear-rate">0%</strong></div><div><span>所要時間</span><strong id="result-duration">0秒</strong></div><div><span>正確率</span><strong id="result-accuracy">100%</strong></div><div><span>ミス数</span><strong id="result-misses">0</strong></div></section>
+          </div>
+          <section class="analysis-card"><div class="analysis-heading"><span class="analysis-icon">✦</span><div><p class="eyebrow">AI TYPING COACH</p><h2>今回のふりかえり</h2></div><span id="analysis-status" class="analysis-status">分析中</span></div><p class="analysis-summary" id="result-analysis">入力データを分析しています…</p><div class="analysis-details"><div><span>苦手な文字・パターン</span><strong id="weak-pattern">分析中</strong></div><div><span>改善アドバイス</span><p id="improvement-advice">分析中</p></div></div></section>
+          <div class="result-actions"><button class="button button-primary" id="challenge-button" disabled>苦手克服チャレンジ <span aria-hidden="true">→</span></button><button class="button button-secondary" id="again-button">設定に戻る</button></div>
+        </div>
+        <footer class="page-footer">練習を続けて、自己ベストを更新しよう。</footer>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
